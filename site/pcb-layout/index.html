@@ -119,7 +119,7 @@
       <button type="button" id="prev-view" title="左方向鍵" disabled>← 上一頁</button>
       <span id="view-count" aria-live="polite">01 / 03</span>
       <button type="button" id="next-view" title="右方向鍵">下一頁 →</button>
-      <a class="page-link" href="../">教學動畫</a>
+      <a class="page-link" href="../index.html">教學動畫</a>
       <button type="button" id="full-view">全螢幕</button>
     </nav>
   </div>
@@ -206,7 +206,7 @@
   <div class="frame">
     <span>© __PAGES_BUILD_YEAR__ yucs. 版權所有。</span>
     <span>程式部署時間：<time datetime="__PAGES_BUILD_DATETIME__">__PAGES_BUILD_TIME__</time></span>
-    <span>PCB Layout</span>
+    <span>圖面供教學定位，焊接前請核對實際料件與板面方向。</span>
   </div>
 </footer>
 
@@ -396,10 +396,11 @@ function drawTransistorModel(component, mirror, opacity, labelOpacity) {
       <title>${component.ref} ${component.value}，平面朝${flatSign > 0 ? '下' : '上'}，點選查看放置方向</title>
       <g transform="translate(${x} ${y}) scale(1 ${flatSign})" opacity="${opacity}">
         <path d="M-46 12H46V-12A46 42 0 0 0-46-12Z"
-          fill="${ghost ? '#e6e1ec' : '#30363b'}" stroke="${typeColor}" stroke-width="3"
+          fill="${ghost ? '#e6e1ec' : 'url(#epoxy)'}" stroke="${typeColor}" stroke-width="3"
           ${ghost ? 'stroke-dasharray="5 3"' : ''}/>
         <path d="M-36-16Q-24-43 0-44" fill="none" stroke="#8d969d" stroke-width="3" stroke-linecap="round"/>
         <line x1="-44" y1="12" x2="44" y2="12" stroke="#1d2923" stroke-width="6"/>
+        <path d="M-40 5H40" stroke="${ghost ? '#8f8a98' : '#77817d'}" stroke-width="2"/><circle cx="25" cy="-19" r="3" fill="#8a938c" opacity=".6"/>
         <line class="flat-edge" x1="-43" y1="12" x2="43" y2="12" stroke="#ffe08a" stroke-width="3"/>
       </g>
       <text x="${x}" y="${flatSign > 0 ? y - 62 : y + 68}" text-anchor="middle"
@@ -424,9 +425,12 @@ function drawLedModel(component, mirror, opacity, labelOpacity) {
       role="button" tabindex="0" aria-label="${component.ref}，長腳 A 朝${ay < ky ? '上' : '下'}，短腳 K 朝${ky < ay ? '上' : '下'}">
       <title>${component.ref}，長腳 A（＋），短腳 K（－），點選查看放置方向</title>
       <g transform="translate(${x} ${y}) scale(1 ${cathodeSign})" opacity="${opacity}">
-        <path d="M-12.6 25A28 28 0 1 1 12.6 25Z" fill="${ghost ? tint : color}"
+        <path d="M-12.6 25A28 28 0 1 1 12.6 25Z" fill="${ghost ? tint : (green ? 'url(#pcbGreen)' : 'url(#pcbRed)')}"
           stroke="${color}" stroke-width="2.5" ${ghost ? 'stroke-dasharray="5 3"' : ''}/>
-        <circle r="20" fill="${tint}" fill-opacity=".35"/>
+        <circle r="21" fill="none" stroke="${tint}" stroke-width="1.5"/>
+        <path d="M-4-19v12l4 4m0 10v10" stroke="#77796c" stroke-width="2.5" fill="none"/>
+        <path d="M-3-4q6-7 7 1" stroke="#f7dfac" stroke-width="1.3" fill="none"/>
+        <path d="M-5 5l3-5h7l2 5z" fill="#d9c59b" stroke="#796c54"/>
         <path d="M-18-7Q-15-18-5-20" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/>
         <line class="cathode-flat" x1="-12.6" y1="25" x2="12.6" y2="25" stroke="#263f2c" stroke-width="5"/>
         <line x1="-11.5" y1="25" x2="11.5" y2="25" stroke="#ffe08a" stroke-width="2"/>
@@ -510,7 +514,14 @@ function render() {
   const showComps = document.getElementById('chk-comps').checked;
   const showStages = document.getElementById('chk-stages').checked;
 
-  let out = [];
+  let out = [`<defs>
+    <linearGradient id="resBody" x2="1" y2=".08"><stop stop-color="#b79b74"/><stop offset=".28" stop-color="#f8e7c5"/><stop offset=".68" stop-color="#e3c394"/><stop offset="1" stop-color="#ae8b5f"/></linearGradient>
+    <linearGradient id="diodeBody" x2="0" y2="1"><stop stop-color="#76442f"/><stop offset=".24" stop-color="#ffe5af"/><stop offset=".48" stop-color="#da8a55"/><stop offset="1" stop-color="#945038"/></linearGradient>
+    <linearGradient id="epoxy" x2=".25" y2="1"><stop stop-color="#76817d"/><stop offset=".38" stop-color="#434c4c"/><stop offset=".9" stop-color="#263134"/><stop offset="1" stop-color="#626d68"/></linearGradient>
+    <radialGradient id="pcbGreen" cx=".33" cy=".28" r=".8"><stop stop-color="#c7e7af"/><stop offset=".5" stop-color="#64ac74"/><stop offset="1" stop-color="#377355"/></radialGradient>
+    <radialGradient id="pcbRed" cx=".33" cy=".28" r=".8"><stop stop-color="#f7cbb6"/><stop offset=".5" stop-color="#d48071"/><stop offset="1" stop-color="#924543"/></radialGradient>
+    <linearGradient id="bareCopper" x2=".8" y2="1"><stop stop-color="#f8e1a6"/><stop offset=".48" stop-color="#c09a64"/><stop offset="1" stop-color="#8a6c44"/></linearGradient>
+    </defs>`];
   const bgCol = '#e2efdc';
   out.push(`<rect x="40" y="45" width="${DATA.ncol*30 + 20}" height="${DATA.nrow*30 + 20}" rx="14" fill="${bgCol}" stroke="#809777" stroke-width="2"/>`);
 
@@ -562,7 +573,8 @@ function render() {
         out.push(`<circle cx="${cx}" cy="${cy}" r="5" fill="#ffe7e7" stroke="#ef4444" stroke-width="1.5"/>`);
       } else {
         const padCol = (currentView === 'front') ? '#849b7c' : '#9c733c';
-        out.push(`<circle cx="${cx}" cy="${cy}" r="4" fill="#f8fcf5" stroke="${padCol}" stroke-width="1.5"/>`);
+        out.push(`<circle cx="${cx}" cy="${cy}" r="5.7" fill="${mirror ? 'url(#bareCopper)' : '#afc4a4'}" stroke="${padCol}" stroke-width=".9"/>
+          <circle cx="${cx}" cy="${cy}" r="2.6" fill="#617461"/>`);
       }
     }
   }
@@ -597,16 +609,24 @@ function render() {
         const x2 = gx(p2[0], mirror), y2 = gy(p2[1]);
         const cx = (x1+x2)/2, cy = (y1+y2)/2;
         out.push(`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#607866" stroke-width="3" stroke-opacity="${op}"/>`);
-        out.push(`<rect x="${cx-10}" y="${Math.min(y1,y2)+22}" width="20" height="${Math.abs(y2-y1)-44}" rx="6" fill="#ebd5b3" fill-opacity="${op}" stroke="#78532a" stroke-width="2" stroke-opacity="${op}"/>`);
-        out.push(`<text x="${cx}" y="${cy-2}" text-anchor="middle" fill="#0f172a" font-size="11" font-weight="bold" fill-opacity="${labelOp}">${c.ref}</text>`);
-        out.push(`<text x="${cx}" y="${cy+11}" text-anchor="middle" fill="#7c2d12" font-size="10" font-weight="bold" fill-opacity="${labelOp}">${c.value}</text>`);
+        out.push(`<rect x="${cx-10}" y="${Math.min(y1,y2)+22}" width="20" height="${Math.abs(y2-y1)-44}" rx="6" fill="url(#resBody)" fill-opacity="${op}" stroke="#78532a" stroke-width="2" stroke-opacity="${op}"/>`);
+        const multiplier = {"1K":"#ac3830","10K":"#c66724","100K":"#ceb33c"}[c.value];
+        if (multiplier && Math.abs(y2-y1)>=90) {
+          const top = Math.min(y1,y2)+25, bottom = Math.max(y1,y2)-26;
+          out.push(`<path d="M${cx-9} ${top}h18" stroke="#754626" stroke-width="3" opacity="${op}"/>
+            <path d="M${cx-9} ${top+5}h18" stroke="#303034" stroke-width="3" opacity="${op}"/>
+            <path d="M${cx-9} ${top+10}h18" stroke="${multiplier}" stroke-width="3" opacity="${op}"/>
+            <path d="M${cx-9} ${bottom}h18" stroke="#b29340" stroke-width="3" opacity="${op}"/>`);
+        }
+        out.push(`<text x="${cx+13}" y="${cy-2}" text-anchor="start" fill="#0f172a" font-size="11" font-weight="bold" fill-opacity="${labelOp}">${c.ref}</text>`);
+        out.push(`<text x="${cx+13}" y="${cy+11}" text-anchor="start" fill="#7c2d12" font-size="10" font-weight="bold" fill-opacity="${labelOp}">${c.value}</text>`);
       } else if (c.kind === 'D') {
         const pa = c.pads.A, pk = c.pads.K;
         const xa = gx(pa[0], mirror), ya = gy(pa[1]);
         const xk = gx(pk[0], mirror), yk = gy(pk[1]);
         const cx = (xa+xk)/2, cy = (ya+yk)/2;
         out.push(`<line x1="${xa}" y1="${ya}" x2="${xk}" y2="${yk}" stroke="#607866" stroke-width="3" stroke-opacity="${op}"/>`);
-        out.push(`<rect x="${Math.min(xa,xk)+18}" y="${cy-8}" width="${Math.abs(xk-xa)-36}" height="16" rx="4" fill="#ea580c" fill-opacity="${op}" stroke="#fed7aa" stroke-width="1.5" stroke-opacity="${op}"/>`);
+        out.push(`<rect x="${Math.min(xa,xk)+18}" y="${cy-8}" width="${Math.abs(xk-xa)-36}" height="16" rx="4" fill="url(#diodeBody)" fill-opacity="${op}" stroke="#fed7aa" stroke-width="1.5" stroke-opacity="${op}"/>`);
         const kx = (xk > xa) ? ( Math.max(xa,xk)-26 ) : ( Math.min(xa,xk)+20 );
         out.push(`<rect x="${kx}" y="${cy-7}" width="6" height="14" fill="#0f172a" fill-opacity="${op}"/>`);
         out.push(`<text x="${cx}" y="${cy-12}" text-anchor="middle" fill="#813511" font-size="11" font-weight="bold" fill-opacity="${labelOp}">${c.ref}</text>`);
